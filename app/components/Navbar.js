@@ -5,178 +5,135 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 
-const Navbar = () => {
+export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [hoveredIndex, setHoveredIndex] = (useState (null));
+  const [hoveredIndex, setHoveredIndex] = useState(null);
   const router = useRouter();
 
-  // Handle scroll effect
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
+      setScrolled(window.scrollY > 20);
     };
+    handleScroll();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close mobile menu when route changes
   useEffect(() => {
     setIsOpen(false);
   }, [router.pathname]);
 
   const navItems = [
     { name: "Home", path: "/" },
-    { name: "Services", path: "/services" },
-    { name: "Projects", path: "/projects" },
     { name: "About", path: "/about" },
+    { name: "Products", path: "/products" },
     { name: "Contact", path: "/contact" },
   ];
 
+  const accent = "amber-400";
+
   return (
     <header
-      className={`fixed w-full z-50 transition-all duration-500 ${
+      className={`fixed w-full z-50 transition-all duration-300 ${
         scrolled
-          ? "bg-white/95 backdrop-blur-sm shadow-md py-2"
-          : "bg-transparent py-4"
+          ? `bg-white/90 backdrop-blur-md shadow-md py-2`
+          : `bg-transparent py-4`
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center">
-          {/* Logo */}
-          <div className="flex-shrink-0">
-            <Link href="/">
-              <motion.div
-                className="flex items-center cursor-pointer"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Image
-                  src="/logo.webp"
-                  alt="Macadamia Logo"
-                  width={40}
-                  height={40}
-                  className="h-10 w-10 rounded-full"
-                />
-                <span className="ml-2 text-xl font-bold text-blue-600">
-                  Macadamia
-                </span>
-              </motion.div>
-            </Link>
-          </div>
+        <div className="flex items-center justify-between">
+          {/* Logo & Tagline */}
+          <Link href="/" className="flex items-center space-x-2">
+            <Image
+              src="/logo.webp"
+              alt="Macademia Logo"
+              width={40}
+              height={40}
+              className="h-10 w-10"
+            />
+            <div>
+              <h1 className="text-xl font-bold text-yellow-400">Macademia</h1>
+              <p className="text-xs text-black">Naturally Premium Nuts</p>
+            </div>
+          </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex space-x-10">
-            {navItems.map((item, index) => (
-              <Link key={item.name} href={item.path}>
-                <div
-                  className="relative px-1 py-2 cursor-pointer"
-                  onMouseEnter={() => setHoveredIndex(index)}
-                  onMouseLeave={() => setHoveredIndex(null)}
-                >
-                  <span
-                    className={`relative z-10 font-medium transition-colors duration-300 ${
-                      router.pathname === item.path
-                        ? "text-blue-300"
-                        : scrolled
-                        ? "text-gray-800"
-                        : "text-white"
-                    }`}
+          {/* Desktop Nav */}
+          <nav className="hidden md:flex space-x-8">
+            {navItems.map((item, idx) => {
+              const active = router.pathname === item.path;
+              return (
+                <Link key={item.name} href={item.path}>
+                  <div
+                    className="relative cursor-pointer px-1 py-2"
+                    onMouseEnter={() => setHoveredIndex(idx)}
+                    onMouseLeave={() => setHoveredIndex(null)}
                   >
-                    {item.name}
-                  </span>
-
-                  {/* Animated Underline */}
-                  <AnimatePresence>
-                    {(hoveredIndex === index ||
-                      router.pathname === item.path) && (
-                      <motion.div
-                        className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 rounded-full"
-                        initial={{ width: 0 }}
-                        animate={{ width: "100%" }}
-                        exit={{ width: 0 }}
-                        transition={{
-                          duration: 0.4,
-                          ease: [0.43, 0.13, 0.23, 0.96],
-                        }}
-                      />
-                    )}
-                  </AnimatePresence>
-
-                  {/* Decorative Wave Effect */}
-                  {hoveredIndex === index && (
-                    <motion.div
-                      className="absolute -bottom-1 left-0 w-full h-1"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
+                    <span
+                      className={`font-medium transition-colors duration-200 ${
+                        active
+                          ? `text-${accent}`
+                          : scrolled
+                          ? `text-gray-800`
+                          : `text-white`
+                      }`}
                     >
-                      <svg
-                        viewBox="0 0 100 10"
-                        preserveAspectRatio="none"
-                        className="w-full h-full"
-                      >
-                        <motion.path
-                          d="M0,8 Q25,5 50,8 T100,8"
-                          fill="none"
-                          stroke="#3b82f6"
-                          strokeWidth="0.8"
-                          initial={{ pathLength: 0, opacity: 0 }}
-                          animate={{ pathLength: 1, opacity: 1 }}
-                          transition={{
-                            duration: 0.8,
-                            ease: "easeOut",
-                          }}
+                      {item.name}
+                    </span>
+
+                    <AnimatePresence>
+                      {(hoveredIndex === idx || active) && (
+                        <motion.span
+                          className={`absolute bottom-0 left-0 w-full h-0.5 bg-${accent} rounded-full`}
+                          initial={{ width: 0 }}
+                          animate={{ width: "100%" }}
+                          exit={{ width: 0 }}
+                          transition={{ duration: 0.3 }}
                         />
-                      </svg>
-                    </motion.div>
-                  )}
-                </div>
-              </Link>
-            ))}
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </Link>
+              );
+            })}
           </nav>
 
-          {/* Mobile menu button */}
-          <div className="md:hidden flex items-center">
+          {/* Mobile Menu Button */}
+          <div className="md:hidden">
             <motion.button
               onClick={() => setIsOpen(!isOpen)}
               className={`p-2 rounded-lg transition-colors ${
                 scrolled
                   ? "text-gray-700 hover:bg-gray-100"
-                  : "text-white hover:bg-white/10"
+                  : "text-white hover:bg-white/20"
               }`}
               aria-label="Toggle menu"
-              whileTap={{ scale: 0.9 }}
             >
               {isOpen ? (
                 <svg
-                  className="h-6 w-6"
+                  className="w-6 h-6"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
+                  strokeWidth={2}
                 >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    strokeWidth={2}
                     d="M6 18L18 6M6 6l12 12"
                   />
                 </svg>
               ) : (
                 <svg
-                  className="h-6 w-6"
+                  className="w-6 h-6"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
+                  strokeWidth={2}
                 >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    strokeWidth={2}
                     d="M4 6h16M4 12h16M4 18h16"
                   />
                 </svg>
@@ -186,135 +143,189 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* Full-screen Mobile Menu Overlay */}
+      {/* Enhanced Mobile Menu Overlay */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="fixed inset-0 z-40"
+            className="fixed inset-0 z-40 overflow-hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
           >
-            {/* Premium Gradient Overlay */}
+            {/* Background with subtle gradient and texture */}
             <motion.div
-              className="absolute inset-0 bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            />
-
-            {/* Subtle Animated Background Pattern */}
-            <motion.div
-              className="absolute inset-0 opacity-10"
-              initial={{ scale: 1.2, opacity: 0 }}
-              animate={{ scale: 1, opacity: 0.1 }}
-              transition={{ duration: 0.8 }}
+              className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900"
+              initial={{ scale: 1.1 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.5 }}
             >
-              <div className="absolute inset-0 bg-[url('/subtle-pattern.svg')] bg-repeat"></div>
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[length:20px_20px]"></div>
             </motion.div>
 
-            {/* Navigation content */}
+            {/* Menu Container */}
             <motion.div
-              className="relative z-50 flex flex-col justify-center items-center h-full"
-              initial={{ y: -20 }}
+              className="relative h-full w-full p-8 flex flex-col"
+              initial={{ y: "100%" }}
               animate={{ y: 0 }}
-              transition={{ delay: 0.1 }}
+              exit={{ y: "100%" }}
+              transition={{
+                type: "spring",
+                damping: 25,
+                stiffness: 300,
+                mass: 0.8,
+              }}
             >
-              {/* Close button (X icon) */}
-              <motion.button
-                className="absolute top-6 right-6 text-gray-300 hover:text-white transition-colors p-2"
-                onClick={() => setIsOpen(false)}
-                aria-label="Close menu"
-                whileHover={{ rotate: 90 }}
-                whileTap={{ scale: 0.9 }}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-10 w-10"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
+              {/* Header with close button */}
+              <div className="flex justify-between items-center mb-12">
+                <Link
+                  href="/"
+                  className="flex items-center space-x-3"
+                  onClick={() => setIsOpen(false)}
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </motion.button>
-
-              {/* Logo in mobile menu */}
-              <motion.div
-                className="mb-10"
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
-              >
-                <div className="flex items-center">
-                  <Image
-                    src="/logo.webp"
-                    alt="Macadamia Logo"
-                    width={60}
-                    height={60}
-                    className="h-14 w-14 rounded-full"
-                  />
-                  <span className="ml-3 text-2xl font-bold text-blue-400">
-                    Macadamia
-                  </span>
-                </div>
-              </motion.div>
-
-              <div className="w-full max-w-md px-4 space-y-2">
-                {navItems.map((item, index) => (
-                  <Link key={item.name} href={item.path}>
-                    <motion.div
-                      className={`py-4 text-center relative overflow-hidden ${
-                        router.pathname === item.path
-                          ? "text-yellow-400"
-                          : "text-gray-300 hover:text-white"
-                      }`}
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.1 + index * 0.05 }}
-                      whileHover={{ scale: 1.05 }}
+                  <motion.div
+                    initial={{ rotate: -30, scale: 0.8 }}
+                    animate={{ rotate: 0, scale: 1 }}
+                    transition={{ delay: 0.1, type: "spring" }}
+                  >
+                    <Image
+                      src="/logo.webp"
+                      alt="Macademia Logo"
+                      width={60}
+                      height={60}
+                      className="h-14 w-14"
+                    />
+                  </motion.div>
+                  <div>
+                    <motion.h1
+                      className="text-2xl font-bold text-amber-400"
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.15 }}
                     >
-                      <motion.span
-                        className="text-2xl font-medium tracking-wider uppercase relative inline-block"
-                        whileHover={{ letterSpacing: "2px" }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        {item.name}
-                      </motion.span>
+                      Macademia
+                    </motion.h1>
+                    <motion.p
+                      className="text-sm text-blue-200 mt-1"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 0.7 }}
+                      transition={{ delay: 0.2 }}
+                    >
+                      Naturally Premium Nuts
+                    </motion.p>
+                  </div>
+                </Link>
 
-                      {/* Animated underline for active item */}
+                <motion.button
+                  onClick={() => setIsOpen(false)}
+                  className="text-gray-400 hover:text-white p-3 rounded-full bg-black/20 backdrop-blur-sm"
+                  aria-label="Close menu"
+                  initial={{ opacity: 0, rotate: 45 }}
+                  animate={{ opacity: 1, rotate: 0 }}
+                  transition={{ delay: 0.25 }}
+                  whileHover={{
+                    scale: 1.1,
+                    backgroundColor: "rgba(0,0,0,0.3)",
+                  }}
+                  whileTap={{ scale: 0.9 }}
+                >
+                  <svg
+                    className="w-7 h-7"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M6 18L18 6M6 6l12 12"
+                    />
+                  </svg>
+                </motion.button>
+              </div>
+
+              {/* Menu Items - Improved with centered text and removed chevron */}
+              <div className="flex-1 flex flex-col justify-center space-y-6">
+                {navItems.map((item, idx) => (
+                  <Link
+                    key={item.name}
+                    href={item.path}
+                    onClick={() => setIsOpen(false)}
+                  >
+                    <motion.div
+                      className={`relative flex items-center justify-center text-2xl font-medium uppercase tracking-wider cursor-pointer py-4 px-6 rounded-xl ${
+                        router.pathname === item.path
+                          ? `bg-gradient-to-r from-amber-500/10 to-amber-600/10 text-amber-400`
+                          : `text-gray-300 hover:text-white hover:bg-white/5`
+                      }`}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        delay: 0.3 + idx * 0.1,
+                        type: "spring",
+                        stiffness: 300,
+                      }}
+                      whileHover={{
+                        x: 10,
+                        backgroundColor: "rgba(255,255,255,0.07)",
+                      }}
+                      whileTap={{ scale: 0.97 }}
+                    >
+                      {/* Active indicator - centered without chevron */}
                       {router.pathname === item.path && (
-                        <motion.div
-                          className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-16 h-0.5 bg-yellow-400 rounded-full"
-                          initial={{ width: 0 }}
-                          animate={{ width: "100%" }}
-                          transition={{ duration: 0.4 }}
-                        />
+                        <motion.span
+                          className="absolute left-6"
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          transition={{ type: "spring" }}
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-5 w-5 text-amber-400"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </motion.span>
                       )}
 
-                      {/* Hover animation effect */}
+                      {/* Menu text - centered */}
+                      <span>{item.name}</span>
+
+                      {/* Subtle hover indicator - removed the chevron */}
                       <motion.div
-                        className="absolute inset-0 bg-white/5 rounded-xl"
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        whileHover={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.3 }}
+                        className={`absolute inset-0 rounded-xl border-2 border-transparent pointer-events-none`}
+                        whileHover={{
+                          borderColor: "rgba(245, 158, 11, 0.3)",
+                          transition: { duration: 0.2 },
+                        }}
                       />
                     </motion.div>
                   </Link>
                 ))}
               </div>
+
+              {/* Subtle Footer */}
+              <motion.div
+                className="pt-8 mt-auto text-center"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 0.6 }}
+                transition={{ delay: 0.6 }}
+              >
+                <p className="text-xs text-gray-400 tracking-wider">
+                  PREMIUM QUALITY SINCE 2010
+                </p>
+              </motion.div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
     </header>
   );
-};
-
-export default Navbar;
+}

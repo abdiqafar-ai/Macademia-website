@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Hero from "./components/Hero";
 import Navbar from "./components/Navbar";
+import About from "./components/About";
 
 // Update your Home component (page.js)
 export default function Home() {
@@ -10,6 +11,8 @@ export default function Home() {
       <Navbar />
       {/* Hero section */}
       <Hero />
+      {/* About section */}
+      <About/>
     </div>
   );
 }
